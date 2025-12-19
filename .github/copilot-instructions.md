@@ -3,8 +3,9 @@
 ## Architecture Overview
 
 This is a **full-stack monorepo** with three main components:
+
 - **API** (`api/`): NestJS backend with Prisma ORM + MySQL
-- **Web** (`web/`): Svelte frontend with Vite + TailwindCSS  
+- **Web** (`web/`): Svelte frontend with Vite + TailwindCSS
 - **Infrastructure**: Docker Compose with Traefik reverse proxy
 
 All services run in Docker containers orchestrated via `docker-compose.yml`. Traefik routes requests: frontend on `/` and API on `/api/*`.
@@ -12,6 +13,7 @@ All services run in Docker containers orchestrated via `docker-compose.yml`. Tra
 ## Critical Workflow Commands
 
 ### Initial Setup Sequence (IMPORTANT)
+
 ```bash
 make up                    # Start all containers
 make grant-db-privileges   # REQUIRED before migrations - grants shadow DB privileges
@@ -22,6 +24,7 @@ make seed                 # Optional: seed with admin@redoc.com
 **Why the privilege grant?** Prisma requires `CREATE` privileges on `prisma_migrate_shadow_db_%` for migration testing. See `docker/grant-privileges.sql`.
 
 ### Development Commands
+
 - `make shapi` / `make shweb` - Shell into containers (NOT `docker exec` - these handle user permissions)
 - `make api-logs` / `make web-logs` - Tail logs
 - `make restart-api` / `make restart-web` - Restart individual services
@@ -29,6 +32,7 @@ make seed                 # Optional: seed with admin@redoc.com
 - `make reset-db` - Wipe and rebuild database
 
 ### After Schema Changes
+
 ```bash
 # 1. Edit api/prisma/schema.prisma
 # 2. Run:
@@ -38,12 +42,14 @@ make db-migrate   # Creates migration + regenerates client
 ## Project-Specific Conventions
 
 ### API Patterns (NestJS)
+
 - **Global prefix**: All routes are `/api/*` (see `api/src/main.ts`)
 - **Database access**: Inject `PrismaService` (never instantiate `PrismaClient` directly)
 - **Validation**: Global `ValidationPipe` enabled with `whitelist: true` - DTOs auto-strip unknown fields
 - **CORS**: Enabled for all origins in development
 
 Example controller:
+
 ```typescript
 constructor(private readonly prisma: PrismaService) {}
 
@@ -53,16 +59,19 @@ async findAll() {
 ```
 
 ### Frontend Patterns (Svelte)
+
 - **API calls**: Use `axios` - base URL should target `/api` (Traefik handles routing)
 - **Styling**: TailwindCSS configured, not custom CSS modules
 - **Dev server**: HMR on custom port `24678` (Docker port mapping for host access)
 
 ### Database & Prisma
+
 - **Migrations**: Always use `make db-migrate` (not `npx prisma migrate dev` directly - container permissions)
 - **Seeding**: Defined in `api/prisma/seed.ts` - creates `admin@redoc.com` user
 - **Schema location**: `api/prisma/schema.prisma`
 
 ### Docker & Environment
+
 - **Container naming**: `${COMPOSE_PROJECT_NAME}-{service}-1` (e.g., `redoc-api-1`)
 - **Permissions**: Makefile commands use `$(id -u):$(id -g)` to avoid root-owned files
 - **Data persistence**: MySQL data stored in `.data/mysql` (gitignored)
@@ -71,6 +80,7 @@ async findAll() {
 ## Code Style
 
 Enforced via `.prettierrc.js`:
+
 - Single quotes, no semicolons
 - 120 char line width
 - Trailing commas
