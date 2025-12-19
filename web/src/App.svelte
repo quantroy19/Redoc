@@ -1,45 +1,45 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import axios from 'axios'
+  import ItemForm from './components/ItemForm.svelte'
+  import ItemList from './components/ItemList.svelte'
+  import type { Item } from './lib/api'
 
-  let message: string = 'Loading...'
-  let count: number = 0
+  let editingItem: Item | null = null
+  let itemListRef: any
 
-  onMount(async () => {
-    try {
-      const response = await axios.get('http://localhost:3000/api')
-      message = response.data
-    } catch (error) {
-      message = 'Error connecting to API'
-      console.error('Error:', error)
+  function handleEdit(item: Item) {
+    editingItem = item
+  }
+
+  function handleSuccess(item: Item, isUpdate: boolean) {
+    editingItem = null
+    if (itemListRef) {
+      if (isUpdate) {
+        itemListRef.updateItem(item)
+      } else {
+        itemListRef.addItem(item)
+      }
     }
-  })
+  }
 
-  function increment() {
-    count += 1
+  function handleDelete(itemId: number) {
+    if (itemListRef) {
+      itemListRef.removeItem(itemId)
+    }
   }
 </script>
 
-<main>
-  <div class="card">
-    <h1 class="text-4xl font-bold mb-4">Welcome to Redoc</h1>
-    
+<main class="min-h-screen bg-gray-100 dark:bg-gray-900 py-8 px-4">
+  <div class="mx-auto min-w-[70%]">
     <div class="mb-8">
-      <p class="text-xl mb-2">API Response:</p>
-      <p class="text-blue-500">{message}</p>
+      <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+        Items Management
+      </h1>
+      <p class="text-gray-600 dark:text-gray-400">
+        Create, update, and manage your items
+      </p>
     </div>
 
-    <button 
-      on:click={increment}
-      class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-    >
-      Count is {count}
-    </button>
+    <ItemForm bind:editingItem onSuccess={handleSuccess} />
+    <ItemList bind:this={itemListRef} onEdit={handleEdit} onDelete={handleDelete} />
   </div>
 </main>
-
-<style>
-  .card {
-    padding: 2em;
-  }
-</style>
