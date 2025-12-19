@@ -32,9 +32,29 @@ export interface UpdateItemDto {
   price?: number
 }
 
+export interface QueryItemsParams {
+  page?: number
+  limit?: number
+  sortBy?: 'name' | 'type' | 'category' | 'price' | 'createdAt' | 'updatedAt'
+  sortOrder?: 'asc' | 'desc'
+  search?: string
+  type?: string
+  category?: string
+}
+
+export interface PaginatedResponse {
+  items: Item[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}
+
 export const itemsApi = {
-  getAll: async (): Promise<Item[]> => {
-    const response = await api.get<Item[]>('/items')
+  getAll: async (params?: QueryItemsParams): Promise<PaginatedResponse> => {
+    const response = await api.get<PaginatedResponse>('/items', { params })
     return response.data
   },
 
