@@ -1,80 +1,131 @@
 # Redoc
 
-A full-stack application with NestJS backend, Svelte frontend, and MySQL database.
+A full-stack application with NestJS backend, Svelte frontend, and MySQL database for items management.
+
+![Redoc Demo](demo/demo.gif)
 
 ## Prerequisites
 
-- Docker and Docker Compose
+- Docker & Docker Compose
 - Make
-- Yarn
 
-## Getting Started
+## Quick Start (A-Z Setup)
 
-### 1. Setup Environment
+Follow these steps in order to set up the project from scratch:
 
-Copy the example environment file:
+### 1. Clone the repository
 
 ```bash
-cp .env.example .env
+git clone <repository-url>
+cd Redoc
 ```
 
-### 2. Start Development Environment
+### 2. Create environment files
+
+```bash
+# Root environment
+cp .env.example .env
+
+# API environment (includes database and S3 config)
+cp api/.env.example api/.env
+
+# Web environment
+cp web/.env.example web/.env
+```
+
+**Important**: Edit `api/.env` to configure S3 storage:
+
+- For local development with MinIO, keep default values
+
+### 3. Start all services
 
 ```bash
 make up
 ```
 
-### 3. Run Database Migrations
+This starts MySQL, API (NestJS), and Web (Svelte) containers.
 
-First, grant necessary database privileges:
+### 4. Grant database privileges (REQUIRED)
 
 ```bash
 make grant-db-privileges
 ```
 
-Then run migrations:
+This is essential for Prisma migrations to work.
+
+### 5. Run database migrations
 
 ```bash
-make db_migrate
+make db-migrate
 ```
 
-### 4. Seed Database (Optional)
+### 6. (Optional) Seed database
 
 ```bash
 make seed
 ```
 
-## Available Commands
+Creates items
 
-### Docker Management
+### 7. Setup S3 Storage (MinIO)
+
+MinIO is already configured in `docker-compose.yml` and runs automatically.
+
+**Access MinIO Console**: http://minio.localhost:9000 (login: `minio` / `miniostorage`)
+
+**Create bucket via UI**:
+
+1. Click **"Create Bucket"** button
+2. Enter bucket name: `images`
+3. Click **"Create Bucket"**
+
+**Set public access** (for local development only):
+
+1. Click on the `images` bucket
+2. Go to **"Access"** tab in the left sidebar
+3. Click **"Anonymous"** sub-tab
+4. Click **"Add Access Rule"** button
+5. Set **Prefix**: `*`
+6. Set **Access**: `readonly`
+7. Click **"Save"**
+
+This allows all uploaded images to be publicly accessible.
+
+### 8. Access the application
+
+- **Frontend**: http://localhost
+- **API**: http://localhost/api
+- **Prisma Studio**: Run `make console` and visit http://localhost:5555
+- **Minio**: http://minio.localhost:9000
+
+## Development Commands
+
+### Service Management
 
 - `make up` - Start all services
 - `make down` - Stop all services
 - `make restart` - Restart all services
-- `make restart-web` - Restart web service only
-- `make restart-api` - Restart API service only
+- `make restart-api` - Restart API only
+- `make restart-web` - Restart web only
 
-### Shell Access
+### Database
 
-- `make shweb` - Access web container shell
-- `make shapi` - Access API container shell
-
-### Database Management
-
-- `make migrate` - Run database migrations
-- `make reset-db` - Reset database
-- `make console` - Open Prisma Studio
+- `make db-migrate` - Run Prisma migrations
+- `make grant-db-privileges` - Grant required DB privileges
 - `make seed` - Seed database with initial data
+- `make reset-db` - Wipe and rebuild database
+- `make console` - Open Prisma Studio (port 5555)
 
-### Logs
+### Debugging
 
-- `make web-logs` - View web logs
 - `make api-logs` - View API logs
+- `make web-logs` - View web logs
+- `make shapi` - Shell into API container
+- `make shweb` - Shell into web container
 
-### Development
+### Cleanup
 
-- `make install` - Install dependencies in containers
-- `make devclean` - Clean all data and stop services
+- `make devclean` - Stop services and remove all data
 
 ## Project Structure
 
@@ -91,46 +142,34 @@ make seed
 
 ## Tech Stack
 
-### Backend
+- **Backend**: NestJS, Prisma ORM, MySQL, TypeScript
+- **Frontend**: Svelte 4, Vite, TailwindCSS, TypeScript
+- **DevOps**: Docker Compose, Traefik (Reverse Proxy)
 
-- NestJS
-- Prisma ORM
-- MySQL
-- TypeScript
+## Development Workflow
 
-### Frontend
+### Making Schema Changes
 
-- Svelte 4
-- Vite
-- TailwindCSS
-- TypeScript
+1. Edit `api/prisma/schema.prisma`
+2. Run `make db-migrate` to create migration and regenerate Prisma client
 
-### DevOps
+### Adding Dependencies
 
-- Docker & Docker Compose
-- Traefik (Reverse Proxy)
-- Makefile for task automation
+- API: `make shapi` → `yarn add <package>`
+- Web: `make shweb` → `yarn add <package>`
 
-## Development
+Containers auto-install dependencies on startup.
 
-The application uses hot-reload for both frontend and backend. Any changes you make will automatically be reflected.
+## Architecture Notes
 
-### API Development
+- **Reverse Proxy**: Traefik routes requests (frontend on `/`, API on `/api/*`)
+- **API Prefix**: All NestJS routes are automatically prefixed with `/api`
+- **Database**: MySQL with Prisma ORM
+- **Storage**: S3-compatible storage (MinIO for local dev)
+- **Permissions**: Always use `make` commands to avoid permission issues
 
-The API runs on port 3000 with a global `/api` prefix. Access it at:
+## Troubleshooting
 
-- http://localhost:3000/api
+### Database connection errors
 
-### Frontend Development
-
-The web app runs on port 5173 (internally) but is accessible through Traefik at:
-
-- http://localhost:3000
-
-## Database
-
-Use Prisma Studio for a GUI:
-
-```bash
-make console
-```
+Run `make grant-db-privileges` before migrations.

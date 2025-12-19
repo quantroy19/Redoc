@@ -18,7 +18,6 @@ All services run in Docker containers orchestrated via `docker-compose.yml`. Tra
 make up                    # Start all containers
 make grant-db-privileges   # REQUIRED before migrations - grants shadow DB privileges
 make db-migrate           # Run Prisma migrations
-make seed                 # Optional: seed with admin@redoc.com
 ```
 
 **Why the privilege grant?** Prisma requires `CREATE` privileges on `prisma_migrate_shadow_db_%` for migration testing. See `docker/grant-privileges.sql`.
