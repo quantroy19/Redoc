@@ -4,6 +4,8 @@ import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { PrismaService } from './prisma.service'
 import { ItemsModule } from './items/items.module'
+import { S3Module } from './s3/s3.module'
+import { UploadModule } from './upload/upload.module'
 
 @Module({
   imports: [
@@ -11,6 +13,8 @@ import { ItemsModule } from './items/items.module'
       isGlobal: true,
     }),
     ItemsModule,
+    S3Module,
+    UploadModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

@@ -53,6 +53,17 @@
     </div>
   {:else if item}
     <div class="space-y-6">
+      {#if item.image}
+        <div>
+          <span class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Image</span>
+          <img
+            src={item.image}
+            alt={item.name}
+            class="w-full max-w-md h-64 object-cover rounded-lg border border-gray-300 dark:border-gray-600"
+          />
+        </div>
+      {/if}
+
       <div>
         <span class="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Name</span>
         <p class="text-lg font-semibold text-gray-900 dark:text-white">{item.name}</p>

@@ -13,6 +13,7 @@ export interface Item {
   type: string
   category: string
   price: number
+  image: string | null
   deletedAt: string | null
   createdAt: string
   updatedAt: string
@@ -23,6 +24,7 @@ export interface CreateItemDto {
   type: string
   category: string
   price: number
+  image?: string
 }
 
 export interface UpdateItemDto {
@@ -30,6 +32,7 @@ export interface UpdateItemDto {
   type?: string
   category?: string
   price?: number
+  image?: string
 }
 
 export interface QueryItemsParams {
@@ -75,6 +78,19 @@ export const itemsApi = {
 
   delete: async (id: number): Promise<void> => {
     await api.delete(`/items/${id}`)
+  },
+}
+
+export const uploadApi = {
+  uploadImage: async (file: File): Promise<{ url: string; fileName: string }> => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await api.post<{ url: string; fileName: string }>('/upload/image', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    return response.data
   },
 }
 

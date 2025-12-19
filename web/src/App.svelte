@@ -42,7 +42,7 @@
   }
 </script>
 
-<main class="max-h-[120rem] overflow-hidden bg-gray-100 dark:bg-gray-900 py-8 px-4">
+<main class="max-h-[120rem] overflow-hidden bg-gray-100 dark:bg-gray-900 py-8 px-4 rounded-lg">
   <div class="mx-auto min-w-[70%]">
     <div class="mb-8">
       <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">Items Management</h1>

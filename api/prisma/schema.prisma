@@ -13,6 +13,7 @@ model Item {
   type      String
   category  String
   price     Int
+  image     String?
   deletedAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

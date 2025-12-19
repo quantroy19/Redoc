@@ -1,4 +1,4 @@
-import { IsString, IsInt, IsNotEmpty, Min } from 'class-validator'
+import { IsString, IsInt, IsNotEmpty, Min, IsOptional, IsUrl } from 'class-validator'
 
 export class CreateItemDto {
   @IsString()
@@ -16,4 +16,9 @@ export class CreateItemDto {
   @IsInt()
   @Min(0)
   price: number
+
+  @IsString()
+  @IsOptional()
+  @IsUrl({}, { message: 'Image must be a valid URL' })
+  image?: string
 }

@@ -182,6 +182,11 @@
         <thead class="bg-gray-50 dark:bg-gray-900">
           <tr>
             <th
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+            >
+              Image
+            </th>
+            <th
               on:click={() => handleSort('name')}
               class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
             >
@@ -215,6 +220,19 @@
         <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
           {#each items as item (item.id)}
             <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <td class="px-6 py-4 whitespace-nowrap">
+                {#if item.image}
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    class="h-12 w-12 object-cover rounded-lg border border-gray-300 dark:border-gray-600"
+                  />
+                {:else}
+                  <div class="h-12 w-12 bg-gray-200 dark:bg-gray-900 rounded-lg flex items-center justify-center">
+                    <span class="text-gray-400 dark:text-gray-500 text-[10px]">No image</span>
+                  </div>
+                {/if}
+              </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">
                 {item.name}
               </td>
