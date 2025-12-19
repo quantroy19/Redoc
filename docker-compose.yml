@@ -1,0 +1,99 @@
+services:
+  traefik:
+    image: traefik:2.8
+    restart: unless-stopped
+    command:
+      - --api.dashboard=true
+      - --entrypoints.http.address=:80
+      - --providers.docker
+      - --providers.docker.network=${COMPOSE_PROJECT_NAME}_frontend
+      - --providers.docker.watch=true
+      - --providers.docker.exposedbydefault=false
+    ports:
+      - ${PORT:-80}:80
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.traefik.rule=Host(`${TRAEFIK_DOMAIN}`)
+      - traefik.http.routers.traefik.service=api@internal
+      - traefik.http.middlewares.traefik-dashboard.redirectRegex.regex=/
+      - traefik.http.middlewares.traefik-dashboard.redirectRegex.replacement=/dashboard/
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - frontend
+
+  web:
+    image: node:22-alpine
+    restart: unless-stopped
+    tty: true
+    working_dir: /srv/web
+    ports:
+      - '24678:24678'
+    volumes:
+      - ./web:/srv/web/
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    command: sh -c "yarn install && yarn dev"
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-web.rule=Host(`${DOMAIN}`) && PathPrefix(`/`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-web.priority=1
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-web.loadbalancer.server.port=5173
+    networks:
+      - frontend
+      - localnet
+
+  api:
+    image: node:22-alpine
+    restart: unless-stopped
+    tty: true
+    working_dir: /srv/api
+    volumes:
+      - ./api:/srv/api/
+    environment:
+      - NODE_ENV=development
+      - DB_HOST=${DB_HOST:-mysql}
+      - DB_PORT=${DB_PORT:-3306}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_DATABASE=${DB_DATABASE}
+      - DATABASE_URL=mysql://${DB_USERNAME}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_DATABASE}
+      - PRISMA_MIGRATE_SKIP_SEED=true
+    command: sh -c "yarn install && yarn start:dev"
+    ports:
+      - '5555:5555'
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-api.rule=Host(`${DOMAIN}`) && PathPrefix(`/api`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-api.priority=10
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-api.loadbalancer.server.port=3000
+    depends_on:
+      - mysql
+    networks:
+      - frontend
+      - localnet
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - localnet
+    volumes:
+      - ${PATH_DATA:-./.data}/mysql:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - '3306:3306'
+
+networks:
+  frontend:
+    driver: bridge
+  localnet:
+    driver: bridge
